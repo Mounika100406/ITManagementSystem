@@ -2,6 +2,7 @@ package com.itsm.repository;
 
 
 import java.util.List;
+
 import java.util.Optional;
 
 import org.springframework.data.jpa.repository.JpaRepository;
@@ -21,6 +22,7 @@ public interface EmployeeRepository
     boolean existsByUserId(Long userId);
 
     Optional<Employee> findByUserId(Long userId);
+    Optional<Employee> findByUserEmail(String email);
 
     List<Employee> findAllByOrderByIdAsc();
 }
