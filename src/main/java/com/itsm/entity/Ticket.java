@@ -39,6 +39,9 @@ public class Ticket {
     @ManyToOne(fetch = FetchType.LAZY, optional = false)
     @JoinColumn(name = "employee_id", nullable = false)
     private Employee employee;
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "technician_id")
+    private User assignedTechnician;
 
     public Ticket() {
     }
@@ -53,6 +56,7 @@ public class Ticket {
         this.priority = priority;
         this.status = status;
         this.employee = employee;
+     
     }
 
     @PrePersist
@@ -136,5 +140,12 @@ public class Ticket {
 
     public void setEmployee(Employee employee) {
         this.employee = employee;
+    }
+    public User getAssignedTechnician() {
+        return assignedTechnician;
+    }
+
+    public void setAssignedTechnician(User assignedTechnician) {
+        this.assignedTechnician = assignedTechnician;
     }
 }

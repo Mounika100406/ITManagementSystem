@@ -19,7 +19,10 @@ public record TicketResponse(
     LocalDateTime updatedAt,
     Long employeeId,
     String employeeCode,
-    String employeeName
+    String employeeName,
+    Long technicianId,
+    String technicianName,
+    String technicianEmail
 
 ) {
 }

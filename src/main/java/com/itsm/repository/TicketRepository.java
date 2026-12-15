@@ -19,4 +19,9 @@ public interface TicketRepository extends JpaRepository<Ticket, Long> {
 
     Optional<Ticket> findByIdAndEmployeeUserEmail(
             Long id, String email);
+    List<Ticket> findByAssignedTechnicianEmailOrderByCreatedAtDesc(
+            String email);
+
+    Optional<Ticket> findByIdAndAssignedTechnicianEmail(
+            Long id, String email);
 }
