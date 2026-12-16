@@ -1,7 +1,8 @@
+
 package com.itsm.service;
 
-
 import java.util.List;
+import java.util.Objects;
 
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -29,7 +30,11 @@ public class AssetService {
         this.employeeRepository = employeeRepository;
     }
 
+
+    // ========================================
     // CREATE ASSET
+    // ========================================
+
     public AssetResponse createAsset(AssetRequest request) {
 
         if (assetRepository.existsByAssetTag(request.assetTag())) {
@@ -68,7 +73,11 @@ public class AssetService {
         return convertToResponse(savedAsset);
     }
 
-    // GET ALL ASSETS
+
+    // ========================================
+    // GET ALL ASSETS (ADMIN)
+    // ========================================
+
     @Transactional(readOnly = true)
     public List<AssetResponse> getAllAssets() {
 
@@ -78,7 +87,33 @@ public class AssetService {
                 .toList();
     }
 
+
+    // ========================================
+    // GET ASSETS ASSIGNED TO EMPLOYEE
+    // ========================================
+
+    @Transactional(readOnly = true)
+    public List<AssetResponse> getEmployeeAssets(String email) {
+
+        return assetRepository.findAllByOrderByIdAsc()
+                .stream()
+                .filter(asset ->
+                        asset.getEmployee() != null
+                        && asset.getEmployee().getUser() != null
+                        && Objects.equals(
+                                asset.getEmployee().getUser().getEmail(),
+                                email
+                        )
+                )
+                .map(this::convertToResponse)
+                .toList();
+    }
+
+
+    // ========================================
     // GET ASSET BY ID
+    // ========================================
+
     @Transactional(readOnly = true)
     public AssetResponse getAssetById(Long id) {
 
@@ -90,7 +125,11 @@ public class AssetService {
         return convertToResponse(asset);
     }
 
+
+    // ========================================
     // UPDATE ASSET
+    // ========================================
+
     public AssetResponse updateAsset(
             Long id, AssetRequest request) {
 
@@ -135,7 +174,11 @@ public class AssetService {
         return convertToResponse(updatedAsset);
     }
 
+
+    // ========================================
     // DELETE ASSET
+    // ========================================
+
     public void deleteAsset(Long id) {
 
         Asset asset = assetRepository.findById(id)
@@ -146,7 +189,11 @@ public class AssetService {
         assetRepository.delete(asset);
     }
 
+
+    // ========================================
     // FIND EMPLOYEE
+    // ========================================
+
     private Employee getEmployee(Long employeeId) {
 
         if (employeeId == null) {
@@ -159,27 +206,38 @@ public class AssetService {
                                 "Employee not found"));
     }
 
+
+    // ========================================
     // VALIDATE ASSIGNMENT
+    // ========================================
+
     private void validateAssignment(
             AssetStatus status, Employee employee) {
 
         if (status == AssetStatus.ASSIGNED && employee == null) {
+
             throw new IllegalArgumentException(
                     "An employee must be selected for an assigned asset");
         }
 
         if (status == AssetStatus.AVAILABLE && employee != null) {
+
             throw new IllegalArgumentException(
                     "An available asset cannot be assigned to an employee");
         }
 
         if (status == AssetStatus.RETIRED && employee != null) {
+
             throw new IllegalArgumentException(
                     "A retired asset cannot be assigned to an employee");
         }
     }
 
+
+    // ========================================
     // CONVERT ENTITY TO DTO
+    // ========================================
+
     private AssetResponse convertToResponse(Asset asset) {
 
         Employee employee = asset.getEmployee();
@@ -200,4 +258,5 @@ public class AssetService {
                 employee != null ? employee.getUser().getName() : null
         );
     }
+
 }

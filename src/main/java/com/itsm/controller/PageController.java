@@ -80,5 +80,10 @@ public class PageController {
     public String manageUsers() {
         return "admin/users";
     }
+ // Employee Assets page
+    @GetMapping("/employee/assets")
+    public String employeeAssets() {
+        return "employee/assets";
+    }
 
 }
