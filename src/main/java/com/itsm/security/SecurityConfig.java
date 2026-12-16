@@ -1,8 +1,7 @@
+
 package com.itsm.security;
 
-
 import org.springframework.context.annotation.Bean;
-
 import org.springframework.context.annotation.Configuration;
 import org.springframework.security.authentication.AuthenticationManager;
 import org.springframework.security.authentication.dao.DaoAuthenticationProvider;
@@ -69,7 +68,28 @@ public class SecurityConfig {
             .authenticationProvider(authenticationProvider)
 
             .authorizeHttpRequests(auth -> auth
+
+                // Frontend pages
+                .requestMatchers(
+                    "/",
+                    "/login",
+                    "/register",
+                    "/admin/**",
+                    "/employee/**",
+                    "/technician/**"
+                ).permitAll()
+
+                // CSS, JavaScript and images
+                .requestMatchers(
+                    "/css/**",
+                    "/js/**",
+                    "/images/**"
+                ).permitAll()
+
+                // Authentication APIs
                 .requestMatchers("/api/auth/**").permitAll()
+
+                // All other API requests require authentication
                 .anyRequest().authenticated()
             )
 

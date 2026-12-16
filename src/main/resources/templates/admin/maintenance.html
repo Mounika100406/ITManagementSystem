@@ -1,0 +1,346 @@
+
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Maintenance Management</title>
+
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css"
+          rel="stylesheet">
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+</head>
+<body>
+
+<div class="d-flex">
+
+    <!-- Sidebar -->
+    <aside class="sidebar">
+        <h4>IT Management</h4>
+
+        <a href="/admin/dashboard">Dashboard</a>
+        <a href="/admin/employees">Employees</a>
+        <a href="/admin/assets">IT Assets</a>
+        <a href="/admin/tickets">Tickets</a>
+        <a href="/admin/assignments">Technician Assignments</a>
+        <a href="/admin/maintenance" class="active">Maintenance</a>
+        <a href="/admin/reports">Reports</a>
+        <a href="#" onclick="logout()">Logout</a>
+    </aside>
+
+    <!-- Main Content -->
+    <main class="main-content flex-grow-1">
+
+        <div class="topbar">
+            <h3>Maintenance Management</h3>
+            <span id="loggedInUser"></span>
+        </div>
+
+        <div class="content-area">
+
+            <!-- Summary Cards -->
+            <div class="row g-3 mb-4">
+
+                <div class="col-md-3">
+                    <div class="card shadow-sm p-3">
+                        <h6>Total Maintenance</h6>
+                        <h3 id="totalMaintenance">0</h3>
+                    </div>
+                </div>
+
+                <div class="col-md-3">
+                    <div class="card shadow-sm p-3">
+                        <h6>Scheduled</h6>
+                        <h3 id="scheduledMaintenance">0</h3>
+                    </div>
+                </div>
+
+                <div class="col-md-3">
+                    <div class="card shadow-sm p-3">
+                        <h6>In Progress</h6>
+                        <h3 id="inProgressMaintenance">0</h3>
+                    </div>
+                </div>
+
+                <div class="col-md-3">
+                    <div class="card shadow-sm p-3">
+                        <h6>Completed</h6>
+                        <h3 id="completedMaintenance">0</h3>
+                    </div>
+                </div>
+
+            </div>
+
+            <!-- Search, Filter and Create -->
+            <div class="d-flex flex-wrap gap-2 justify-content-between mb-3">
+
+                <input type="text"
+                       id="searchMaintenance"
+                       class="form-control"
+                       style="max-width: 300px"
+                       placeholder="Search maintenance..."
+                       oninput="searchMaintenance()">
+
+                <select id="maintenanceStatusFilter"
+                        class="form-select"
+                        style="max-width: 200px"
+                        onchange="searchMaintenance()">
+
+                    <option value="">All Statuses</option>
+                    <option value="SCHEDULED">Scheduled</option>
+                    <option value="IN_PROGRESS">In Progress</option>
+                    <option value="COMPLETED">Completed</option>
+                    <option value="CANCELLED">Cancelled</option>
+
+                </select>
+
+                <button class="btn btn-primary"
+                        onclick="loadMaintenance()">
+                    Refresh
+                </button>
+
+                <button class="btn btn-success"
+                        onclick="openCreateMaintenanceForm()">
+                    + Add Maintenance
+                </button>
+
+            </div>
+
+            <div id="maintenanceMessage" class="mb-3"></div>
+
+            <!-- Maintenance Table -->
+            <div class="content-card">
+
+                <div class="table-responsive">
+
+                    <table class="table table-hover align-middle">
+
+                        <thead>
+                        <tr>
+                            <th>ID</th>
+                            <th>Asset Tag</th>
+                            <th>Asset Name</th>
+                            <th>Issue Description</th>
+                            <th>Type</th>
+                            <th>Status</th>
+                            <th>Scheduled Date</th>
+                            <th>Technician</th>
+                            <th>Actions</th>
+                        </tr>
+                        </thead>
+
+                        <tbody id="maintenanceTableBody">
+                        <tr>
+                            <td colspan="9" class="text-center">
+                                Loading maintenance records...
+                            </td>
+                        </tr>
+                        </tbody>
+
+                    </table>
+
+                </div>
+
+            </div>
+
+        </div>
+
+    </main>
+
+</div>
+
+<!-- Create Maintenance Modal -->
+<div class="modal fade" id="maintenanceModal" tabindex="-1">
+
+    <div class="modal-dialog modal-lg">
+
+        <div class="modal-content">
+
+            <div class="modal-header">
+                <h5 class="modal-title" id="maintenanceModalTitle">
+                    Add Maintenance
+                </h5>
+
+                <button type="button"
+                        class="btn-close"
+                        data-bs-dismiss="modal">
+                </button>
+            </div>
+
+            <div class="modal-body">
+
+                <div id="maintenanceFormMessage" class="mb-3"></div>
+
+                <form id="maintenanceForm">
+
+                    <div class="mb-3">
+                        <label class="form-label">Select Asset *</label>
+
+                        <select id="assetId"
+                                class="form-select"
+                                required>
+
+                            <option value="">Select Asset</option>
+
+                        </select>
+                    </div>
+
+                    <div class="mb-3">
+                        <label class="form-label">Issue Description *</label>
+
+                        <textarea id="issueDescription"
+                                  class="form-control"
+                                  rows="4"
+                                  maxlength="2000"
+                                  required></textarea>
+                    </div>
+
+                    <div class="row">
+
+                        <div class="col-md-6 mb-3">
+                            <label class="form-label">Maintenance Type *</label>
+
+                            <select id="maintenanceType"
+                                    class="form-select"
+                                    required>
+
+                                <option value="">Select Type</option>
+                                <option value="PREVENTIVE">Preventive</option>
+                                <option value="CORRECTIVE">Corrective</option>
+
+                            </select>
+                        </div>
+
+                        <div class="col-md-6 mb-3">
+                            <label class="form-label">Scheduled Date *</label>
+
+                            <input type="date"
+                                   id="scheduledDate"
+                                   class="form-control"
+                                   required>
+                        </div>
+
+                    </div>
+
+                    <div class="mb-3">
+                        <label class="form-label">
+                            Assign Technician (Optional)
+                        </label>
+
+                        <select id="createTechnicianId"
+                                class="form-select">
+
+                            <option value="">Not Assigned</option>
+
+                        </select>
+                    </div>
+
+                    <div class="text-end">
+
+                        <button type="button"
+                                class="btn btn-secondary"
+                                data-bs-dismiss="modal">
+                            Cancel
+                        </button>
+
+                        <button type="submit"
+                                class="btn btn-primary">
+                            Save Maintenance
+                        </button>
+
+                    </div>
+
+                </form>
+
+            </div>
+
+        </div>
+
+    </div>
+
+</div>
+
+<!-- Maintenance Details Modal -->
+<div class="modal fade" id="maintenanceDetailsModal" tabindex="-1">
+
+    <div class="modal-dialog modal-lg">
+
+        <div class="modal-content">
+
+            <div class="modal-header">
+                <h5 class="modal-title">Maintenance Details</h5>
+
+                <button type="button"
+                        class="btn-close"
+                        data-bs-dismiss="modal">
+                </button>
+            </div>
+
+            <div class="modal-body" id="maintenanceDetailsBody">
+                Loading...
+            </div>
+
+        </div>
+
+    </div>
+
+</div>
+
+<!-- Assign Technician Modal -->
+<div class="modal fade" id="maintenanceAssignModal" tabindex="-1">
+
+    <div class="modal-dialog">
+
+        <div class="modal-content">
+
+            <div class="modal-header">
+                <h5 class="modal-title">Assign Technician</h5>
+
+                <button type="button"
+                        class="btn-close"
+                        data-bs-dismiss="modal">
+                </button>
+            </div>
+
+            <div class="modal-body">
+
+                <div id="maintenanceAssignMessage" class="mb-3"></div>
+
+                <input type="hidden" id="assignMaintenanceId">
+
+                <label class="form-label">Select Technician *</label>
+
+                <select id="assignTechnicianId" class="form-select" required>
+                    <option value="">Select Technician</option>
+                </select>
+
+            </div>
+
+            <div class="modal-footer">
+
+                <button type="button"
+                        class="btn btn-secondary"
+                        data-bs-dismiss="modal">
+                    Cancel
+                </button>
+
+                <button type="button"
+                        class="btn btn-primary"
+                        onclick="assignMaintenanceTechnician()">
+                    Assign
+                </button>
+
+            </div>
+
+        </div>
+
+    </div>
+
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+<script th:src="@{/js/script.js}"></script>
+<script th:src="@{/js/maintenance.js}"></script>
+
+</body>
+</html>

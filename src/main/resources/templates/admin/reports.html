@@ -1,0 +1,325 @@
+
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Reports and Analytics</title>
+
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css"
+          rel="stylesheet">
+
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+</head>
+
+<body>
+
+<div class="d-flex">
+
+    <!-- Sidebar -->
+    <aside class="sidebar">
+
+        <h4>IT Management</h4>
+
+        <a href="/admin/dashboard">Dashboard</a>
+        <a href="/admin/employees">Employees</a>
+        <a href="/admin/assets">IT Assets</a>
+        <a href="/admin/tickets">Tickets</a>
+        <a href="/admin/assignments">Technician Assignments</a>
+        <a href="/admin/maintenance">Maintenance</a>
+        <a href="/admin/reports" class="active">Reports</a>
+        <a href="#" onclick="logout()">Logout</a>
+
+    </aside>
+
+    <!-- Main Content -->
+    <main class="main-content flex-grow-1">
+
+        <div class="topbar">
+            <h3>Reports and Analytics</h3>
+            <span id="loggedInUser"></span>
+        </div>
+
+        <div class="content-area">
+
+            <div class="d-flex flex-wrap justify-content-between align-items-center mb-4">
+
+                <div>
+                    <h4>System Overview</h4>
+                    <p class="text-muted mb-0">
+                        View statistics and performance of your IT management system.
+                    </p>
+                </div>
+
+                <button class="btn btn-primary"
+                        onclick="loadReports()">
+                    Refresh Reports
+                </button>
+
+            </div>
+
+            <div id="reportsMessage" class="mb-3"></div>
+
+            <!-- User Statistics -->
+            <h5 class="mb-3">User Statistics</h5>
+
+            <div class="row g-3 mb-4">
+
+                <div class="col-md-4">
+                    <div class="card shadow-sm p-3">
+                        <h6>Total Admins</h6>
+                        <h3 id="totalAdmins">0</h3>
+                    </div>
+                </div>
+
+                <div class="col-md-4">
+                    <div class="card shadow-sm p-3">
+                        <h6>Total Employees</h6>
+                        <h3 id="totalEmployees">0</h3>
+                    </div>
+                </div>
+
+                <div class="col-md-4">
+                    <div class="card shadow-sm p-3">
+                        <h6>Total Technicians</h6>
+                        <h3 id="totalTechnicians">0</h3>
+                    </div>
+                </div>
+
+            </div>
+
+            <!-- Employee Statistics -->
+            <h5 class="mb-3">Employee Statistics</h5>
+
+            <div class="row g-3 mb-4">
+
+                <div class="col-md-4">
+                    <div class="card shadow-sm p-3">
+                        <h6>Total Employee Profiles</h6>
+                        <h3 id="totalEmployeeProfiles">0</h3>
+                    </div>
+                </div>
+
+            </div>
+
+            <!-- Asset Statistics -->
+            <h5 class="mb-3">Asset Statistics</h5>
+
+            <div class="row g-3 mb-4">
+
+                <div class="col-md-4">
+                    <div class="card shadow-sm p-3">
+                        <h6>Total Assets</h6>
+                        <h3 id="totalAssets">0</h3>
+                    </div>
+                </div>
+
+                <div class="col-md-4">
+                    <div class="card shadow-sm p-3">
+                        <h6>Available Assets</h6>
+                        <h3 id="availableAssets">0</h3>
+                    </div>
+                </div>
+
+                <div class="col-md-4">
+                    <div class="card shadow-sm p-3">
+                        <h6>Assigned Assets</h6>
+                        <h3 id="assignedAssets">0</h3>
+                    </div>
+                </div>
+
+                <div class="col-md-4">
+                    <div class="card shadow-sm p-3">
+                        <h6>Under Maintenance</h6>
+                        <h3 id="assetsUnderMaintenance">0</h3>
+                    </div>
+                </div>
+
+                <div class="col-md-4">
+                    <div class="card shadow-sm p-3">
+                        <h6>Retired Assets</h6>
+                        <h3 id="retiredAssets">0</h3>
+                    </div>
+                </div>
+
+            </div>
+
+            <!-- Ticket Statistics -->
+            <h5 class="mb-3">Ticket Statistics</h5>
+
+            <div class="row g-3 mb-4">
+
+                <div class="col-md-4">
+                    <div class="card shadow-sm p-3">
+                        <h6>Total Tickets</h6>
+                        <h3 id="totalTickets">0</h3>
+                    </div>
+                </div>
+
+                <div class="col-md-4">
+                    <div class="card shadow-sm p-3">
+                        <h6>Open Tickets</h6>
+                        <h3 id="openTickets">0</h3>
+                    </div>
+                </div>
+
+                <div class="col-md-4">
+                    <div class="card shadow-sm p-3">
+                        <h6>In Progress</h6>
+                        <h3 id="inProgressTickets">0</h3>
+                    </div>
+                </div>
+
+                <div class="col-md-4">
+                    <div class="card shadow-sm p-3">
+                        <h6>Resolved Tickets</h6>
+                        <h3 id="resolvedTickets">0</h3>
+                    </div>
+                </div>
+
+                <div class="col-md-4">
+                    <div class="card shadow-sm p-3">
+                        <h6>Closed Tickets</h6>
+                        <h3 id="closedTickets">0</h3>
+                    </div>
+                </div>
+
+                <div class="col-md-4">
+                    <div class="card shadow-sm p-3">
+                        <h6>Cancelled Tickets</h6>
+                        <h3 id="cancelledTickets">0</h3>
+                    </div>
+                </div>
+
+            </div>
+
+            <!-- Ticket Priority Statistics -->
+            <h5 class="mb-3">Ticket Priority Statistics</h5>
+
+            <div class="row g-3 mb-4">
+
+                <div class="col-md-3">
+                    <div class="card shadow-sm p-3">
+                        <h6>Low Priority</h6>
+                        <h3 id="lowPriorityTickets">0</h3>
+                    </div>
+                </div>
+
+                <div class="col-md-3">
+                    <div class="card shadow-sm p-3">
+                        <h6>Medium Priority</h6>
+                        <h3 id="mediumPriorityTickets">0</h3>
+                    </div>
+                </div>
+
+                <div class="col-md-3">
+                    <div class="card shadow-sm p-3">
+                        <h6>High Priority</h6>
+                        <h3 id="highPriorityTickets">0</h3>
+                    </div>
+                </div>
+
+                <div class="col-md-3">
+                    <div class="card shadow-sm p-3">
+                        <h6>Urgent Priority</h6>
+                        <h3 id="urgentPriorityTickets">0</h3>
+                    </div>
+                </div>
+
+            </div>
+
+            <!-- Maintenance Statistics -->
+            <h5 class="mb-3">Maintenance Statistics</h5>
+
+            <div class="row g-3 mb-4">
+
+                <div class="col-md-4">
+                    <div class="card shadow-sm p-3">
+                        <h6>Total Maintenance</h6>
+                        <h3 id="totalMaintenance">0</h3>
+                    </div>
+                </div>
+
+                <div class="col-md-4">
+                    <div class="card shadow-sm p-3">
+                        <h6>Scheduled</h6>
+                        <h3 id="scheduledMaintenance">0</h3>
+                    </div>
+                </div>
+
+                <div class="col-md-4">
+                    <div class="card shadow-sm p-3">
+                        <h6>In Progress</h6>
+                        <h3 id="inProgressMaintenance">0</h3>
+                    </div>
+                </div>
+
+                <div class="col-md-4">
+                    <div class="card shadow-sm p-3">
+                        <h6>Completed</h6>
+                        <h3 id="completedMaintenance">0</h3>
+                    </div>
+                </div>
+
+                <div class="col-md-4">
+                    <div class="card shadow-sm p-3">
+                        <h6>Cancelled</h6>
+                        <h3 id="cancelledMaintenance">0</h3>
+                    </div>
+                </div>
+
+            </div>
+
+            <!-- Charts -->
+            <h5 class="mb-3">Analytics Charts</h5>
+
+            <div class="row g-4 mb-4">
+
+                <div class="col-lg-6">
+                    <div class="card shadow-sm p-3">
+                        <h6 class="mb-3">Ticket Status Distribution</h6>
+                        <canvas id="ticketStatusChart"></canvas>
+                    </div>
+                </div>
+
+                <div class="col-lg-6">
+                    <div class="card shadow-sm p-3">
+                        <h6 class="mb-3">Asset Status Distribution</h6>
+                        <canvas id="assetStatusChart"></canvas>
+                    </div>
+                </div>
+
+                <div class="col-lg-6">
+                    <div class="card shadow-sm p-3">
+                        <h6 class="mb-3">Ticket Priority Distribution</h6>
+                        <canvas id="ticketPriorityChart"></canvas>
+                    </div>
+                </div>
+
+                <div class="col-lg-6">
+                    <div class="card shadow-sm p-3">
+                        <h6 class="mb-3">Maintenance Status Distribution</h6>
+                        <canvas id="maintenanceStatusChart"></canvas>
+                    </div>
+                </div>
+
+            </div>
+
+        </div>
+
+    </main>
+
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+
+<!-- Chart.js -->
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+<script th:src="@{/js/script.js}"></script>
+<script th:src="@{/js/reports.js}"></script>
+
+</body>
+</html>

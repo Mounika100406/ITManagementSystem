@@ -1,0 +1,273 @@
+
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Employee Management | IT Management</title>
+
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css"
+          rel="stylesheet">
+
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+</head>
+
+<body>
+
+<div class="app-layout">
+
+    <!-- SIDEBAR -->
+    <aside class="sidebar">
+
+        <div class="sidebar-brand">IT Management</div>
+
+        <nav>
+            <a th:href="@{/admin/dashboard}">Dashboard</a>
+            <a th:href="@{/admin/employees}" class="active">Employees</a>
+            <a th:href="@{/admin/assets}">IT Assets</a>
+            <a th:href="@{/admin/tickets}">Tickets</a>
+            <a th:href="@{/admin/assignments}">Technician Assignments</a>
+            <a th:href="@{/admin/maintenance}">Maintenance</a>
+            <a th:href="@{/admin/reports}">Reports</a>
+            <a href="#" onclick="logout(); return false;">Logout</a>
+        </nav>
+
+    </aside>
+
+
+    <!-- MAIN CONTENT -->
+    <main class="main-content">
+
+        <header class="topbar">
+            <h5 class="mb-0">Employee Management</h5>
+            <span id="loggedInUser">Administrator</span>
+        </header>
+
+
+        <section class="content-area">
+
+            <div class="d-flex justify-content-between align-items-center flex-wrap gap-2">
+
+                <div>
+                    <h3>Employees</h3>
+                    <p class="text-muted">
+                        Manage employee profiles and information.
+                    </p>
+                </div>
+
+                <button class="btn btn-primary"
+                        data-bs-toggle="modal"
+                        data-bs-target="#employeeModal"
+                        onclick="openCreateForm()">
+                    + Add Employee
+                </button>
+
+            </div>
+
+
+            <!-- MESSAGES -->
+            <div id="employeeMessage" class="message mt-3"></div>
+
+
+            <!-- SEARCH -->
+            <div class="content-card">
+
+                <div class="row g-2 align-items-center">
+
+                    <div class="col-md-6">
+                        <input type="text"
+                               id="searchInput"
+                               class="form-control"
+                               placeholder="Search by name, email, code or department...">
+                    </div>
+
+                    <div class="col-md-3">
+                        <button class="btn btn-outline-primary w-100"
+                                onclick="loadEmployees()">
+                            Refresh Employees
+                        </button>
+                    </div>
+
+                </div>
+
+            </div>
+
+
+            <!-- EMPLOYEE TABLE -->
+            <div class="content-card">
+
+                <div class="table-responsive">
+
+                    <table class="table table-hover">
+
+                        <thead class="table-light">
+
+                            <tr>
+                                <th>ID</th>
+                                <th>Employee Code</th>
+                                <th>Name</th>
+                                <th>Email</th>
+                                <th>Department</th>
+                                <th>Designation</th>
+                                <th>Phone</th>
+                                <th>Actions</th>
+                            </tr>
+
+                        </thead>
+
+                        <tbody id="employeeTableBody">
+
+                            <tr>
+                                <td colspan="8" class="text-center">
+                                    Loading employees...
+                                </td>
+                            </tr>
+
+                        </tbody>
+
+                    </table>
+
+                </div>
+
+                <div id="emptyMessage" class="text-center text-muted"></div>
+
+            </div>
+
+        </section>
+
+    </main>
+
+</div>
+
+
+<!-- ADD / EDIT EMPLOYEE MODAL -->
+<div class="modal fade" id="employeeModal" tabindex="-1">
+
+    <div class="modal-dialog modal-dialog-centered">
+
+        <div class="modal-content">
+
+            <div class="modal-header">
+
+                <h5 class="modal-title" id="modalTitle">
+                    Add Employee
+                </h5>
+
+                <button type="button"
+                        class="btn-close"
+                        data-bs-dismiss="modal">
+                </button>
+
+            </div>
+
+
+            <div class="modal-body">
+
+                <form id="employeeForm">
+
+                    <input type="hidden" id="employeeId">
+
+                    <div class="mb-3">
+
+                        <label class="form-label">Employee Code</label>
+
+                        <input type="text"
+                               id="employeeCode"
+                               class="form-control"
+                               placeholder="EMP001"
+                               required>
+
+                    </div>
+
+
+                    <div class="mb-3">
+
+                        <label class="form-label">Department</label>
+
+                        <input type="text"
+                               id="department"
+                               class="form-control"
+                               placeholder="Information Technology"
+                               required>
+
+                    </div>
+
+
+                    <div class="mb-3">
+
+                        <label class="form-label">Designation</label>
+
+                        <input type="text"
+                               id="designation"
+                               class="form-control"
+                               placeholder="Software Engineer"
+                               required>
+
+                    </div>
+
+
+                    <div class="mb-3">
+
+                        <label class="form-label">Phone Number</label>
+
+                        <input type="tel"
+                               id="phone"
+                               class="form-control"
+                               pattern="[0-9]{10}"
+                               maxlength="10"
+                               placeholder="10 digit phone number">
+
+                    </div>
+
+
+                    <!-- Only shown during employee creation -->
+                    <div class="mb-3" id="userSelection">
+
+                        <label class="form-label">
+                            Select Employee Account
+                        </label>
+
+                        <select id="userId" class="form-select" required>
+
+                            <option value="">
+                                Select an employee account
+                            </option>
+
+                        </select>
+
+                        <small class="text-muted">
+                            Only existing users with EMPLOYEE role can be linked.
+                        </small>
+
+                    </div>
+
+
+                    <div id="formMessage" class="message"></div>
+
+
+                    <button type="submit"
+                            class="btn btn-primary w-100"
+                            id="saveButton">
+                        Save Employee
+                    </button>
+
+                </form>
+
+            </div>
+
+        </div>
+
+    </div>
+
+</div>
+
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+
+<script th:src="@{/js/script.js}"></script>
+<script th:src="@{/js/employees.js}"></script>
+
+</body>
+</html>

@@ -25,4 +25,5 @@ public interface EmployeeRepository
     Optional<Employee> findByUserEmail(String email);
 
     List<Employee> findAllByOrderByIdAsc();
+    long count();
 }

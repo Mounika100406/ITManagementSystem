@@ -24,4 +24,5 @@ public interface MaintenanceRepository
 
     boolean existsByAssetIdAndStatusIn(
             Long assetId, List<MaintenanceStatus> statuses);
+    long countByStatus(MaintenanceStatus status);
 }

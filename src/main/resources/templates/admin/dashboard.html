@@ -1,0 +1,353 @@
+
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+
+<head>
+    <meta charset="UTF-8">
+
+    <meta name="viewport"
+          content="width=device-width, initial-scale=1.0">
+
+    <title>Admin Dashboard | IT Management</title>
+
+    <!-- Bootstrap CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css"
+          rel="stylesheet">
+
+    <!-- Custom CSS -->
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+</head>
+
+<body>
+
+<div class="app-layout">
+
+    <!-- SIDEBAR -->
+    <aside class="sidebar">
+
+        <div class="sidebar-brand">
+            IT Management
+        </div>
+
+        <nav>
+            <a th:href="@{/admin/dashboard}" class="active">
+                Dashboard
+            </a>
+
+            <a th:href="@{/admin/employees}">
+                Employees
+            </a>
+            <a th:href="@{/admin/users}">
+    Manage Users
+</a>
+
+            <a th:href="@{/admin/assets}">
+                IT Assets
+            </a>
+
+            <a th:href="@{/admin/tickets}">
+                Tickets
+            </a>
+
+            <a th:href="@{/admin/assignments}">
+                Technician Assignments
+            </a>
+
+            <a th:href="@{/admin/maintenance}">
+                Maintenance
+            </a>
+
+            <a th:href="@{/admin/reports}">
+                Reports
+            </a>
+
+            <a href="#" onclick="logout(); return false;">
+                Logout
+            </a>
+        </nav>
+
+    </aside>
+
+
+    <!-- MAIN CONTENT -->
+    <main class="main-content">
+
+        <!-- TOP NAVBAR -->
+        <header class="topbar">
+
+            <div>
+                <h5 class="mb-0">Admin Dashboard</h5>
+            </div>
+
+            <div>
+                <span class="fw-semibold">
+                    Welcome, <span id="loggedInUser">Administrator</span>
+                </span>
+            </div>
+
+        </header>
+
+
+        <!-- DASHBOARD CONTENT -->
+        <section class="content-area">
+
+            <h3>Welcome to IT Service Management</h3>
+
+            <p class="text-muted">
+                Manage employees, IT assets, support tickets,
+                technicians and maintenance activities.
+            </p>
+
+
+            <!-- ERROR / SUCCESS MESSAGE -->
+            <div id="dashboardMessage" class="message"></div>
+
+
+            <!-- STATISTICS CARDS -->
+            <div class="row g-3 mt-2">
+
+
+                <!-- TOTAL EMPLOYEES -->
+                <div class="col-md-6 col-lg-4 col-xl-3">
+
+                    <div class="stat-card">
+
+                        <p>Total Employees</p>
+
+                        <h3 id="totalEmployees">0</h3>
+
+                    </div>
+
+                </div>
+
+
+                <!-- TOTAL TECHNICIANS -->
+                <div class="col-md-6 col-lg-4 col-xl-3">
+
+                    <div class="stat-card">
+
+                        <p>Total Technicians</p>
+
+                        <h3 id="totalTechnicians">0</h3>
+
+                    </div>
+
+                </div>
+
+
+                <!-- TOTAL ASSETS -->
+                <div class="col-md-6 col-lg-4 col-xl-3">
+
+                    <div class="stat-card">
+
+                        <p>Total IT Assets</p>
+
+                        <h3 id="totalAssets">0</h3>
+
+                    </div>
+
+                </div>
+
+
+                <!-- TOTAL TICKETS -->
+                <div class="col-md-6 col-lg-4 col-xl-3">
+
+                    <div class="stat-card">
+
+                        <p>Total Tickets</p>
+
+                        <h3 id="totalTickets">0</h3>
+
+                    </div>
+
+                </div>
+
+
+                <!-- OPEN TICKETS -->
+                <div class="col-md-6 col-lg-4 col-xl-3">
+
+                    <div class="stat-card">
+
+                        <p>Open Tickets</p>
+
+                        <h3 id="openTickets">0</h3>
+
+                    </div>
+
+                </div>
+
+
+                <!-- COMPLETED MAINTENANCE -->
+                <div class="col-md-6 col-lg-4 col-xl-3">
+
+                    <div class="stat-card">
+
+                        <p>Completed Maintenance</p>
+
+                        <h3 id="completedMaintenance">0</h3>
+
+                    </div>
+
+                </div>
+
+            </div>
+
+
+            <!-- SYSTEM OVERVIEW -->
+            <div class="content-card">
+
+                <div class="d-flex justify-content-between
+                            align-items-center flex-wrap gap-2">
+
+                    <div>
+
+                        <h5>System Overview</h5>
+
+                        <p class="text-muted mb-0">
+                            Current statistics retrieved from
+                            the IT Management database.
+                        </p>
+
+                    </div>
+
+                    <button type="button"
+                            class="btn btn-primary"
+                            id="refreshButton"
+                            onclick="loadAdminReports()">
+
+                        Refresh Reports
+
+                    </button>
+
+                </div>
+
+
+                <!-- REPORT MESSAGE -->
+                <div id="reportMessage" class="message mt-3"></div>
+
+            </div>
+
+        </section>
+
+    </main>
+
+</div>
+
+
+<!-- COMMON JAVASCRIPT -->
+<script th:src="@{/js/script.js}"></script>
+
+
+<!-- ADMIN DASHBOARD JAVASCRIPT -->
+<script>
+
+    // LOAD ADMIN REPORTS
+    async function loadAdminReports() {
+
+        const refreshButton =
+            document.getElementById("refreshButton");
+
+        refreshButton.disabled = true;
+        refreshButton.textContent = "Loading...";
+
+        try {
+
+            // Call Module 9 Reports API
+            const data = await apiRequest(
+                "/api/admin/reports/summary"
+            );
+
+
+            // UPDATE EMPLOYEE STATISTICS
+            document.getElementById("totalEmployees").textContent =
+                data.totalEmployees ?? 0;
+
+
+            // UPDATE TECHNICIAN STATISTICS
+            document.getElementById("totalTechnicians").textContent =
+                data.totalTechnicians ?? 0;
+
+
+            // UPDATE ASSET STATISTICS
+            document.getElementById("totalAssets").textContent =
+                data.totalAssets ?? 0;
+
+
+            // UPDATE TICKET STATISTICS
+            document.getElementById("totalTickets").textContent =
+                data.totalTickets ?? 0;
+
+
+            // UPDATE OPEN TICKETS
+            document.getElementById("openTickets").textContent =
+                data.openTickets ?? 0;
+
+
+            // UPDATE MAINTENANCE STATISTICS
+            document.getElementById("completedMaintenance").textContent =
+                data.completedMaintenance ?? 0;
+
+
+            showMessage(
+                "reportMessage",
+                "Reports loaded successfully.",
+                true
+            );
+
+        }
+
+        catch (error) {
+
+            showMessage(
+                "reportMessage",
+                error.message
+            );
+
+        }
+
+        finally {
+
+            refreshButton.disabled = false;
+            refreshButton.textContent = "Refresh Reports";
+
+        }
+
+    }
+
+
+    // PAGE INITIALIZATION
+    document.addEventListener("DOMContentLoaded", function () {
+
+
+        // CHECK ADMIN ROLE
+        const userRole =
+            localStorage.getItem("userRole");
+
+
+        if (userRole !== "ADMIN") {
+
+            window.location.href = "/login";
+
+            return;
+
+        }
+
+
+        // DISPLAY LOGGED-IN ADMIN NAME
+        const userName =
+            localStorage.getItem("userName") || "Administrator";
+
+
+        document.getElementById("loggedInUser").textContent =
+            userName;
+
+
+        // LOAD REPORTS AUTOMATICALLY
+        loadAdminReports();
+
+    });
+
+</script>
+
+</body>
+</html>

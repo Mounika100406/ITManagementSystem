@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Employee Dashboard</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css"
+          rel="stylesheet">
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+</head>
+<body>
+<div class="app-layout">
+    <aside class="sidebar">
+        <div class="sidebar-brand">IT Management</div>
+        <a href="/employee/dashboard" class="active">Dashboard</a>
+        <a href="/employee/tickets">My Tickets</a>
+        <a href="/employee/assets">My Assets</a>
+        <a href="#" onclick="logout(); return false;">Logout</a>
+    </aside>
+
+    <main class="main-content">
+        <header class="topbar">
+            <h5>Employee Dashboard</h5>
+            <span>Employee</span>
+        </header>
+
+        <section class="content-area">
+            <h3>Welcome, Employee</h3>
+            <p class="text-muted">Manage your IT support requests.</p>
+
+            <div class="row g-3">
+                <div class="col-md-6">
+                    <div class="stat-card">
+                        <p>Your Dashboard Information</p>
+                        <pre id="dashboardData" class="text-wrap">Loading...</pre>
+                    </div>
+                </div>
+            </div>
+
+            <div id="dashboardMessage" class="message mt-3"></div>
+        </section>
+    </main>
+</div>
+
+<script th:src="@{/js/script.js}"></script>
+<script>
+    document.addEventListener("DOMContentLoaded", async function () {
+        if (localStorage.getItem("userRole") !== "EMPLOYEE") {
+            window.location.href = "/login";
+            return;
+        }
+
+        try {
+            const data = await apiRequest("/api/dashboard/employee");
+            document.getElementById("dashboardData").textContent =
+                JSON.stringify(data, null, 2);
+        } catch (error) {
+            showMessage("dashboardMessage", error.message);
+        }
+    });
+</script>
+</body>
+</html>

@@ -7,6 +7,7 @@ import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.stereotype.Repository;
 
 import com.itsm.entity.Asset;
+import com.itsm.entity.AssetStatus;
 
 @Repository
 public interface AssetRepository extends JpaRepository<Asset, Long> {
@@ -21,4 +22,5 @@ public interface AssetRepository extends JpaRepository<Asset, Long> {
             String serialNumber, Long id);
 
     List<Asset> findAllByOrderByIdAsc();
+    long countByStatus(AssetStatus status);
 }

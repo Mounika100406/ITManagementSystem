@@ -8,6 +8,8 @@ import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.stereotype.Repository;
 
 import com.itsm.entity.Ticket;
+import com.itsm.entity.TicketPriority;
+import com.itsm.entity.TicketStatus;
 
 @Repository
 public interface TicketRepository extends JpaRepository<Ticket, Long> {
@@ -24,4 +26,7 @@ public interface TicketRepository extends JpaRepository<Ticket, Long> {
 
     Optional<Ticket> findByIdAndAssignedTechnicianEmail(
             Long id, String email);
+    long countByStatus(TicketStatus status);
+
+    long countByPriority(TicketPriority priority);
 }
